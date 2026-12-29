@@ -63,7 +63,7 @@ def sample_walkmesh_depth_anchors(
     ).reshape(-1, 3)
 
     w2c = np.asarray(unity_cam.world_to_camera_matrix, dtype=np.float64)
-    cam_z = -(sampled @ w2c[:3, 2] + w2c[2, 3])
+    cam_z = -(sampled @ w2c[2, :3] + w2c[2, 3])
     in_front = cam_z > unity_cam.near_clip
     sampled = sampled[in_front]
     if len(sampled) == 0:

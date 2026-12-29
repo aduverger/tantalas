@@ -42,10 +42,10 @@ def build_depth_proxy_mesh(
     c2w = np.linalg.inv(w2c)
 
     # Invert Unity perspective projection using known positive camera-forward depth Z:
-    # ndc_x = P00 * (X_cam / Z) - P02  =>  X_cam = Z * (ndc_x + P02) / P00
     # ndc_y = P11 * (Y_cam / Z) - P12  =>  Y_cam = Z * (ndc_y + P12) / P11
-    cam_x = sub_depth * (ndc_x + proj[0, 2]) / proj[0, 0]
+    # ndc_x = (P00 * X_cam + P01 * Y_cam) / Z - P02
     cam_y = sub_depth * (ndc_y + proj[1, 2]) / proj[1, 1]
+    cam_x = (sub_depth * (ndc_x + proj[0, 2]) - proj[0, 1] * cam_y) / proj[0, 0]
     cam_z = -sub_depth
 
     rows, cols = sub_depth.shape
@@ -65,10 +65,11 @@ def build_depth_proxy_mesh(
             z10 = sub_depth[r + 1, c]
             z11 = sub_depth[r + 1, c + 1]
 
-            if _is_continuous_tri(z00, z10, z01, max_depth_jump_ratio):
-                triangles.append((i00, i10, i01))
-            if _is_continuous_tri(z01, z10, z11, max_depth_jump_ratio):
-                triangles.append((i01, i10, i11))
+            # Clockwise winding when viewed from the camera matches Unity's left-handed front face.
+            if _is_continuous_tri(z00, z01, z10, max_depth_jump_ratio):
+                triangles.append((i00, i01, i10))
+            if _is_continuous_tri(z01, z11, z10, max_depth_jump_ratio):
+                triangles.append((i01, i11, i10))
 
     if not triangles:
         return world_pts, np.zeros((0, 3), dtype=np.int32)

@@ -59,13 +59,13 @@ def _build_synthetic_bgi() -> bytes:
     )
 
     tri0 = struct.pack(
-        "<HHHhHH9hhhh i",
+        "<HHhhhh9hhhh i",
         0x0001,  # active
         0,
         0,  # walkpath 0
         0,  # normal 0
-        0,
-        0,
+        -450,
+        -120,
         0,
         1,
         2,
@@ -81,7 +81,7 @@ def _build_synthetic_bgi() -> bytes:
         0,
     )
     tri1 = struct.pack(
-        "<HHHhHH9hhhh i",
+        "<HHhhhh9hhhh i",
         0x8000,  # inactive + prevent PC
         0,
         0,
@@ -224,6 +224,8 @@ def test_parse_bgi_and_unity_conversion() -> None:
     assert len(walkmesh.vertices_psx) == 4
     assert len(walkmesh.triangles) == 2
     assert walkmesh.triangles[0].is_active is True
+    assert walkmesh.triangles[0].theta_x == -450
+    assert walkmesh.triangles[0].theta_z == -120
     assert walkmesh.triangles[1].is_active is False
     assert walkmesh.triangles[1].prevents_pc is True
     assert walkmesh.normals_q16[0] == pytest.approx((0.0, -1.0, 0.0, -1.0))

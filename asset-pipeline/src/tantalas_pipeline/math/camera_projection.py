@@ -36,6 +36,25 @@ def _psx_extrinsics(cam: CameraProjectionDef) -> tuple[np.ndarray, np.ndarray]:
     return r_psx, t_psx
 
 
+def _rq_decompose_3x3(matrix: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Factor a 3x3 matrix into `K @ Q` with upper-triangular `K` (positive diagonal) and
+    orthonormal `Q` (`det(Q) == +1`). Used to separate baked PSX NTSC pixel-aspect scaling
+    and Q12 quantization shear from the rigid camera rotation.
+    """
+    if float(np.linalg.det(matrix)) <= 0.0:
+        raise ValueError("PSX camera rotation matrix must have a strictly positive determinant")
+
+    flip = np.fliplr(np.eye(3, dtype=np.float64))
+    q_qr, r_qr = np.linalg.qr((flip @ matrix).T)
+    k = flip @ r_qr.T @ flip
+    q = flip @ q_qr.T
+
+    signs = np.where(np.diag(k) < 0.0, -1.0, 1.0)
+    k = k * signs[None, :]
+    q = signs[:, None] * q
+    return k, q
+
+
 def project_psx_gte_rtpt(
     points_unity: np.ndarray,
     cam: CameraProjectionDef,
@@ -109,10 +128,16 @@ def reconstruct_unity_camera(
     r_psx, t_psx = _psx_extrinsics(cam)
     offset_x, offset_y = compute_screen_offset(cam, scroll_x=scroll_x, scroll_y=scroll_y)
 
+    # Real FFIX `.bgs` matrices bake NTSC pixel aspect (224/240) into row 1 of `r_psx`.
+    # RQ decomposition isolates upper-triangular intrinsics `K` from strictly rigid `Q`
+    # (`det(Q) == +1`) so Unity's camera Transform is orthonormal with zero position drift.
+    k_mat, q_psx = _rq_decompose_3x3(r_psx)
+    t_rigid_psx = np.linalg.solve(k_mat, t_psx)
+
     # Conjugating by diag(1, -1, 1) maps PSX right-handed Y-down rotation into Unity
     # left-handed Y-up worldToLocal rotation while preserving det = +1.
-    r_world_to_local = _FLIP_Y @ r_psx @ _FLIP_Y
-    t_world_to_local = _FLIP_Y @ (t_psx * unit_scale)
+    r_world_to_local = _FLIP_Y @ q_psx @ _FLIP_Y
+    t_world_to_local = _FLIP_Y @ (t_rigid_psx * unit_scale)
 
     r_cam_world = r_world_to_local.T
     cam_pos_world = -(r_cam_world @ t_world_to_local)
@@ -122,21 +147,29 @@ def reconstruct_unity_camera(
     m_world_to_local[:3, 3] = t_world_to_local
     world_to_camera = _UNITY_GL_Z_FLIP @ m_world_to_local
 
-    # Off-center OpenGL/Unity perspective matrix mapping C_U = (c_x, -c_y, -c_z) to NDC
-    # x = (c_x * proj / c_z + offset_x) / (W / 2), y = (-c_y * proj / c_z + offset_y) / (H / 2).
+    # Fold upper-triangular `K` into Unity's off-center perspective matrix so
+    # `projection_matrix @ world_to_camera @ P_U` matches PSX GTE RTPT to <1e-6 px.
     proj = float(cam.proj)
+    k22 = float(k_mat[2, 2])
+    proj_x = proj * float(k_mat[0, 0]) / k22
+    proj_y = proj * float(k_mat[1, 1]) / k22
+    skew_xy = proj * float(k_mat[0, 1]) / k22
+    eff_offset_x = offset_x + proj * float(k_mat[0, 2]) / k22
+    eff_offset_y = offset_y - proj * float(k_mat[1, 2]) / k22
+
     m_proj = np.zeros((4, 4), dtype=np.float64)
-    m_proj[0, 0] = (2.0 * proj) / viewport_width
-    m_proj[0, 2] = (-2.0 * offset_x) / viewport_width
-    m_proj[1, 1] = (2.0 * proj) / viewport_height
-    m_proj[1, 2] = (-2.0 * offset_y) / viewport_height
+    m_proj[0, 0] = (2.0 * proj_x) / viewport_width
+    m_proj[0, 1] = (-2.0 * skew_xy) / viewport_width
+    m_proj[0, 2] = (-2.0 * eff_offset_x) / viewport_width
+    m_proj[1, 1] = (2.0 * proj_y) / viewport_height
+    m_proj[1, 2] = (-2.0 * eff_offset_y) / viewport_height
     m_proj[2, 2] = -(far_clip + near_clip) / (far_clip - near_clip)
     m_proj[2, 3] = -(2.0 * far_clip * near_clip) / (far_clip - near_clip)
     m_proj[3, 2] = -1.0
 
-    fov_y_deg = math.degrees(2.0 * math.atan((viewport_height * 0.5) / proj))
-    lens_shift_x = -offset_x / viewport_width
-    lens_shift_y = -offset_y / viewport_height
+    fov_y_deg = math.degrees(2.0 * math.atan((viewport_height * 0.5) / proj_y))
+    lens_shift_x = -eff_offset_x / viewport_width
+    lens_shift_y = -eff_offset_y / viewport_height
 
     return UnityCameraParams(
         camera_id=cam.camera_id,

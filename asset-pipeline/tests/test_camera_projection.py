@@ -102,9 +102,9 @@ def test_unity_camera_matches_psx_gte_rtpt_subpixel(
     unity_xy, unity_z, _ndc = project_unity_camera(pts_unity, unity_cam)
 
     max_pixel_error = float(np.max(np.abs(unity_xy - psx_xy)))
-    max_depth_error = float(np.max(np.abs(unity_z - psx_z)))
     assert max_pixel_error < 1e-6
-    assert max_depth_error < 1e-6
+    # Rigid Euclidean depth matches Q12-quantized PSX Z up to row-2 Q12 norm (~1/4096).
+    assert np.allclose(unity_z, psx_z, rtol=1e-3)
 
 
 def test_camera_reprojection_is_scale_invariant() -> None:
@@ -127,3 +127,43 @@ def test_camera_reprojection_is_scale_invariant() -> None:
     assert np.allclose(xy_raw, xy_m, atol=1e-9)
     assert np.allclose(ndc_raw, ndc_m, atol=1e-9)
     assert z_m[0] == pytest.approx(z_raw[0] * DEFAULT_HDRP_UNIT_SCALE, rel=1e-9)
+
+
+def test_ntsc_aspect_scaled_psx_camera_preserves_rigid_transform_and_projection() -> None:
+    """Real FFIX `.bgs.bytes` cameras bake NTSC 224/240 aspect scaling into row 1 of R_psx."""
+    rot = _rotation_matrix_zyx(yaw_deg=31.0, pitch_deg=-24.0, roll_deg=7.0)
+    rot_aspect = np.diag([1.0, 224.0 / 240.0, 1.0]) @ rot
+    cam = CameraProjectionDef(
+        camera_id=0,
+        proj=412,
+        rotation_q12=np.rint(rot_aspect * 4096.0).astype(int).tolist(),
+        translation_psx=Vec3i(x=-340, y=195, z=3200),
+        center_offset=Vec2i(x=14, y=-11),
+        width=480,
+        height=320,
+        vrp_min_x=-240,
+        vrp_max_x=240,
+        vrp_min_y=-160,
+        vrp_max_y=160,
+        depth_offset=0,
+    )
+
+    unity_cam = reconstruct_unity_camera(cam, unit_scale=DEFAULT_HDRP_UNIT_SCALE)
+    rot_world = np.asarray(unity_cam.rotation_matrix_world, dtype=np.float64)
+    w2c = np.asarray(unity_cam.world_to_camera_matrix, dtype=np.float64)
+
+    # Rigid orthonormal Unity Transform (det == +1, R^T R == I) matching inv(worldToCamera).
+    assert np.linalg.det(rot_world) == pytest.approx(1.0, abs=1e-9)
+    assert np.allclose(rot_world.T @ rot_world, np.eye(3), atol=1e-9)
+    inv_pos = np.linalg.inv(w2c)[:3, 3]
+    pos = np.array(
+        [unity_cam.position_world.x, unity_cam.position_world.y, unity_cam.position_world.z]
+    )
+    assert np.allclose(pos, inv_pos, atol=1e-9)
+
+    rng = np.random.default_rng(99)
+    pts_unity = rng.uniform(low=[-3.0, -1.0, -3.0], high=[3.0, 1.5, 3.0], size=(48, 3))
+    psx_xy, _ = project_psx_gte_rtpt(pts_unity, cam, unit_scale=DEFAULT_HDRP_UNIT_SCALE)
+    unity_xy, _z, _ndc = project_unity_camera(pts_unity, unity_cam)
+
+    assert float(np.max(np.abs(unity_xy - psx_xy))) < 1e-6

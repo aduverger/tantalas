@@ -138,10 +138,16 @@ def test_depth_proxy_mesh_roundtrip_discontinuity_breaking_and_obj_export() -> N
     sampled_grid_z = depth[0:h:4, 0:w:4].reshape(-1)
     assert np.allclose(z_reproj, sampled_grid_z, atol=1e-4)
 
-    # No triangle should bridge the pillar (2.0m) directly to distant floor (>3.0m).
+    # No triangle should bridge the pillar (2.0m) directly to distant floor (>3.0m),
+    # and every triangle must wind clockwise (front-facing toward the camera in Unity).
+    cam_pos = np.array(
+        [unity_cam.position_world.x, unity_cam.position_world.y, unity_cam.position_world.z]
+    )
     for i0, i1, i2 in proxy_t:
         zs = [sampled_grid_z[i0], sampled_grid_z[i1], sampled_grid_z[i2]]
         assert (max(zs) - min(zs)) / min(zs) <= 0.15001
+        p0, p1, p2 = proxy_v[i0], proxy_v[i1], proxy_v[i2]
+        assert float(np.dot(np.cross(p1 - p0, p2 - p0), cam_pos - p0)) > 0.0
 
     floor_v, floor_t = _floor_walkmesh(DEFAULT_HDRP_UNIT_SCALE)
     merged_v, merged_t = merge_meshes([(floor_v, floor_t), (proxy_v, proxy_t)])
@@ -152,6 +158,44 @@ def test_depth_proxy_mesh_roundtrip_discontinuity_breaking_and_obj_export() -> N
     assert obj_text.startswith("o alexandria_proxy\n")
     assert obj_text.count("\nv ") == len(merged_v)
     assert obj_text.count("\nf ") == len(merged_t)
+
+
+def test_sample_walkmesh_anchors_culls_behind_tilted_camera_without_error() -> None:
+    cy, sy = np.cos(np.radians(60.0)), np.sin(np.radians(60.0))
+    cp, sp = np.cos(np.radians(-25.0)), np.sin(np.radians(-25.0))
+    cr, sr = np.cos(np.radians(20.0)), np.sin(np.radians(20.0))
+    rot = (
+        np.array([[cr, -sr, 0.0], [sr, cr, 0.0], [0.0, 0.0, 1.0]])
+        @ np.array([[cy, 0.0, sy], [0.0, 1.0, 0.0], [-sy, 0.0, cy]])
+        @ np.array([[1.0, 0.0, 0.0], [0.0, cp, -sp], [0.0, sp, cp]])
+    )
+    tilted_cam = CameraProjectionDef(
+        camera_id=0,
+        proj=256,
+        rotation_q12=np.rint(rot * 4096.0).astype(int).tolist(),
+        translation_psx=Vec3i(x=0, y=100, z=400),
+        center_offset=Vec2i(x=0, y=0),
+        width=320,
+        height=224,
+        vrp_min_x=-160,
+        vrp_max_x=160,
+        vrp_min_y=-112,
+        vrp_max_y=112,
+        depth_offset=0,
+    )
+    unity_cam = reconstruct_unity_camera(tilted_cam, unit_scale=DEFAULT_HDRP_UNIT_SCALE)
+    # Large floor straddling both in front of and behind the tilted camera plane.
+    verts = np.array(
+        [[-8.0, 0.0, -8.0], [8.0, 0.0, -8.0], [8.0, 0.0, 8.0], [-8.0, 0.0, 8.0]],
+        dtype=np.float64,
+    )
+    tris = np.array([[0, 1, 2], [0, 2, 3]], dtype=np.int32)
+
+    uv, depths = sample_walkmesh_depth_anchors(
+        verts, tris, unity_cam, 320, 224, grid_subdivisions=10
+    )
+    assert len(uv) > 0
+    assert np.all(depths > unity_cam.near_clip)
 
 
 def test_calibrate_depth_map_rejects_too_few_anchors() -> None:

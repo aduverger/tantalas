@@ -131,7 +131,7 @@ def parse_bgi(data: bytes) -> WalkmeshData:
                 cy,
                 cz,
                 plane_d,
-            ) = struct.unpack_from("<HHHhHH9hhhh i", data, pos)
+            ) = struct.unpack_from("<HHhhhh9hhhh i", data, pos)
             triangles.append(
                 WalkmeshTriangle(
                     index=i,
