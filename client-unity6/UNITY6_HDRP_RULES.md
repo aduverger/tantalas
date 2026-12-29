@@ -33,14 +33,15 @@ Every AI coding agent authoring C#, HLSL, ShaderLab, or scene code inside `clien
 
 ## 3. Exact Camera, Coordinate & Geometry Contracts (From `asset-pipeline`)
 
-All mathematical contracts below are verified to `< 1e-13 px` against real FFIX `.bgs.bytes` files in `asset-pipeline`:
+All mathematical contracts below are implemented in `asset-pipeline/` (clean-room synthetic tests assert `< 1e-6 px`; spot-checked at `< 1e-12 px` against external FFIX `.bgs.bytes` field maps):
 
 1. **World Space & Scale:**
    - Standard Unity left-handed **Y-up** coordinates (`+X` right, `+Y` up, `+Z` forward).
    - Default HDRP metric scale is **`1 / 256.0`** (`~1.69 m` character height) so HDRP physical light intensities (candela/lux/EV100), shadow cascades, and volumetric fog behave realistically. Never mix raw PSX integer units (`~432` units tall) with HDRP lights.
 2. **Camera Matrix Assignment (CRITICAL):**
    - Set `camera.transform.position` and `camera.transform.rotation` from `UnityCameraParams.position_world` and `rotation_matrix_world` (guaranteed strictly orthonormal `det = +1` via RQ decomposition).
-   - **ALWAYS assign the full `camera.projectionMatrix` from `UnityCameraParams.projection_matrix`** (converted cleanly to Unity's column-major `Matrix4x4` and GPU projection via `GL.GetGPUProjectionMatrix` where needed in shaders).
+   - Set `camera.nearClipPlane = near_clip` and `camera.farClipPlane = far_clip` so HDRP culling, shadow cascades, and volumetric fog match the baked projection matrix.
+   - **ALWAYS assign the full `camera.projectionMatrix` from `UnityCameraParams.projection_matrix`** by populating `m[row, col] = projection_matrix[row][col]` (or `m.SetRow(row, ...)` — **do NOT transpose** and do **not** pass JSON rows to `new Matrix4x4(col0, col1, col2, col3)`). Use `GL.GetGPUProjectionMatrix` where needed in custom shaders.
    - **Do NOT** reconstruct the projection solely from scalar `vertical_fov_deg` + `lens_shift_x/y`: real Q12-quantized FFIX cameras can carry a small nonzero `projection_matrix[0, 1]` skew term that scalar physical-camera parameters cannot represent.
 3. **Triangle Winding & Culling:**
    - **Shadow-catcher proxy meshes** exported by `tantalas_pipeline.math.shadow_catcher` are already wound **clockwise (front-facing toward the camera)** for Unity's default `Cull Back`. Do not flip winding or force `Cull Off` on depth proxies.

@@ -105,7 +105,7 @@ uv run python -c "import torch; print(torch.__version__, torch.cuda.is_available
 ### A. Install Unity 6 LTS
 1. Install **Unity Hub** (`winget install Unity.UnityHub`).
 2. Install the latest **Unity 6 LTS** editor with **Windows Build Support (IL2CPP)** and **Visual Studio / .NET** tooling.
-3. Initialize `C:\dev\tantalas\client-unity6` from the **3D (High Definition Render Pipeline / HDRP)** template (or let the Phase 1 agent generate the minimal project settings).
+3. Initialize `C:\dev\tantalas\client-unity6` from the **3D (High Definition Render Pipeline / HDRP)** template: because `client-unity6/` already contains `UNITY6_HDRP_RULES.md` (and Unity Hub blocks creating projects in non-empty folders), create the template in a temporary folder (e.g., `C:\dev\_tmp-unity6`) and move `Assets/`, `Packages/`, and `ProjectSettings/` into `C:\dev\tantalas\client-unity6`—or let the Phase 1 agent scaffold `Packages/` and `ProjectSettings/` directly.
 4. Enable **DirectX 12 + Hardware Ray Tracing (DXR)** in Project Settings:
    - `Player Settings → Windows → Graphics APIs`: **Direct3D12** first.
    - `HDRP Global Settings / Asset`: enable **Ray Tracing (DXR)**, **Volumetric Fog**, and **DLSS** (NVIDIA Deep Learning Super Sampling).

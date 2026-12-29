@@ -108,7 +108,7 @@ Given a Unity Y-up walkmesh point `P_unity = (x, y, z)`:
      CamPos          = -R_cam_world * t_worldToLocal
      worldToCamera   = diag(1, 1, -1, 1) * [R_worldToLocal | t_worldToLocal]
      ```
-   - **Off-Center Projection Matrix with Folded `K`:** Fold `proj_x = proj * K[0,0]/K[2,2]`, `proj_y = proj * K[1,1]/K[2,2]`, `skew_xy = proj * K[0,1]/K[2,2]`, and effective principal-point offsets into `Camera.projectionMatrix` (`fovY_rad = 2 * atan((224 / 2) / proj_y)`). Assigning the full `projectionMatrix` matches PSX GTE RTPT to `<= 1e-13 px` on real FFIX `.bgs.bytes` maps.
+   - **Off-Center Projection Matrix with Folded `K`:** Fold `proj_x = proj * K[0,0]/K[2,2]`, `proj_y = proj * K[1,1]/K[2,2]`, `skew_xy = proj * K[0,1]/K[2,2]`, and effective principal-point offsets into `Camera.projectionMatrix` (`fovY_rad = 2 * atan((224 / 2) / proj_y)`). Assigning the full `projectionMatrix` matches PSX GTE RTPT to `< 1e-12 px` on external FFIX `.bgs.bytes` maps (and `< 1e-6 px` in clean-room unit tests).
 
 ---
 
