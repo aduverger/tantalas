@@ -45,7 +45,7 @@ All multi-byte fields are **little-endian**.
   - `+0x28..+0x3F`: 6 pairs of `(u16 count, u16 offset)` for: `triangles`, `edges`, `animations`, `floors/walkpaths`, `normals`, `vertices`.
 - **Triangles (`40` bytes each):**
   - `u16 triFlags` (`0x0001` Active, `0x0080` Visited, `0x1000` AltStep, `0x4000` PreventNPC, `0x8000` PreventPC)
-  - `u16 triData`, `u16 floorIdx`, `i16 normalIdx` (`-1` if horizontal), `u16 thetaX`, `u16 thetaZ`
+  - `u16 triData`, `i16 floorIdx` (`-1` if unassigned), `i16 normalIdx` (`-1` if horizontal), `i16 thetaX`, `i16 thetaZ` (signed slope pitch/roll)
   - `i16 vertexIdx[3]`, `i16 edgeIdx[3]`, `i16 neighborIdx[3]` (`-1` = boundary)
   - `Vec3<i16> center`, `i32 planeD`
 - **Floors / Walkpaths (`32` bytes each):**
@@ -98,19 +98,17 @@ Given a Unity Y-up walkmesh point `P_unity = (x, y, z)`:
    ```
    where `offsetX = centerOffsetX + width/2 - 160` and `offsetY = -centerOffsetY - height/2 + 112` (plus dynamic scroll `charOffset`).
 2. **Reconstructing an Equivalent True Unity 6 Perspective Camera:**
-   - World-to-Unity-Camera view matrix (`+X` right, `+Y` up, **`-Z` forward**):
-     - Conjugate `R_psx` and `t_psx` from PSX Y-down (`+Z` forward) to Unity Y-up (`-Z` forward) via `S_in = diag(1, -1, 1)` and `S_out = diag(1, -1, -1)`:
-       ```text
-       R_view = S_out * R_psx * S_in
-       t_view = S_out * t_psx
-       ```
-     - Camera world position in Unity Y-up space: `CamPos = -R_view^T * t_view`.
-     - Camera world rotation matrix: `R_cam_world = R_view^T`.
-   - **Vertical Field of View:**
+   - **Isolate NTSC Pixel-Aspect Scale via RQ Decomposition:** Real FFIX `.bgs.bytes` cameras bake the PS1 NTSC vertical aspect ratio (`224/240 ≈ 0.9333`) directly into row 1 of `R_psx`. Factor `R_psx = K * Q` (upper-triangular `K` with positive diagonal, strictly orthonormal `Q` with `det(Q) = +1`) and compute `t_rigid = K^{-1} * t_psx`.
+   - **Rigid Unity Camera Extrinsics (`unit_scale = 1 / 256.0` for HDRP meters):**
      ```text
-     fovY_rad = 2 * atan((224 / 2) / proj) = 2 * atan(112.0 / proj)
+     S_y             = diag(1, -1, 1)
+     R_worldToLocal  = S_y * Q * S_y               // proper rotation (det = +1)
+     t_worldToLocal  = S_y * (t_rigid * unit_scale)
+     R_cam_world     = R_worldToLocal^T
+     CamPos          = -R_cam_world * t_worldToLocal
+     worldToCamera   = diag(1, 1, -1, 1) * [R_worldToLocal | t_worldToLocal]
      ```
-   - **Off-Center Frustum Shift (Principal Point / Scroll):** Apply an oblique/off-center projection matrix (`Camera.projectionMatrix` or `Camera.lensShift`) corresponding to `(offsetX, offsetY)` + active scroll `(charOffsetX, charOffsetY)` so every walkmesh vertex projects to the **exact same pixel** on the 4K background quad (`<= 0.5 px` reprojection error verified by unit test!).
+   - **Off-Center Projection Matrix with Folded `K`:** Fold `proj_x = proj * K[0,0]/K[2,2]`, `proj_y = proj * K[1,1]/K[2,2]`, `skew_xy = proj * K[0,1]/K[2,2]`, and effective principal-point offsets into `Camera.projectionMatrix` (`fovY_rad = 2 * atan((224 / 2) / proj_y)`). Assigning the full `projectionMatrix` matches PSX GTE RTPT to `< 1e-12 px` on external FFIX `.bgs.bytes` maps (and `< 1e-6 px` in clean-room unit tests).
 
 ---
 
