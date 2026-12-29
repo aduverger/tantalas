@@ -1,0 +1,51 @@
+# Local caches, extracted Steam FFIX data & generated 4K assets (NEVER commit copyrighted data)
+build-cache/
+references/
+steam-data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# .NET / C#
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# Unity 6
+client-unity6/[Ll]ibrary/
+client-unity6/[Tt]emp/
+client-unity6/[Oo]bj/
+client-unity6/[Bb]uild/
+client-unity6/[Bb]uilds/
+client-unity6/[Ll]ogs/
+client-unity6/[Uu]ser[Ss]ettings/
+client-unity6/[Mm]emoryCaptures/
+client-unity6/[Rr]ecordings/
+client-unity6/*.csproj
+client-unity6/*.unityproj
+client-unity6/*.sln
+client-unity6/*.suo
+client-unity6/*.tmp
+client-unity6/*.user
+client-unity6/*.userprefs
+client-unity6/*.pidb
+client-unity6/*.booproj
+client-unity6/*.svd
+client-unity6/*.pdb
+client-unity6/*.mdb
+client-unity6/*.opendb
+client-unity6/*.VC.db
+client-unity6/Assets/AssetStoreTools*
+client-unity6/Assets/Plugins/Editor/JetBrains*
+
+# OS / Misc
+.DS_Store
+Thumbs.db
+*.log
