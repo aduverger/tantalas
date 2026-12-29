@@ -166,10 +166,9 @@ def calibrate_depth_map(
             best_err_sum = err_sum
             best_inliers = inliers
 
-    inlier_mask = (
-        best_inliers if int(np.count_nonzero(best_inliers)) >= 2 else np.ones(n, dtype=bool)
-    )
-    design = np.column_stack((x[inlier_mask], np.ones(int(np.count_nonzero(inlier_mask)))))
+    inlier_mask = best_inliers if best_count >= 2 else np.ones(n, dtype=bool)
+    inlier_count = int(np.count_nonzero(inlier_mask))
+    design = np.column_stack((x[inlier_mask], np.ones(inlier_count)))
     params, *_ = np.linalg.lstsq(design, y[inlier_mask], rcond=None)
     scale = float(params[0])
     shift = float(params[1])
@@ -192,6 +191,6 @@ def calibrate_depth_map(
         median_abs_error=float(np.median(abs_err)),
         rmse=float(np.sqrt(np.mean(abs_err**2))),
         anchor_count=n,
-        inlier_count=int(np.count_nonzero(inlier_mask)),
+        inlier_count=inlier_count,
     )
     return calibrated, metrics
