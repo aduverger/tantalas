@@ -9,7 +9,7 @@ This project is designed to be **100% coded by AI agents**, with the human actin
 **Do NOT put the repository inside WSL2 (`/home/...`).** Cross-filesystem I/O (`/mnt/c` ↔ WSL2) severely degrades build performance and breaks file watchers, and Unity 6, DX12/DXR (RTX 5090), Steam FFIX, and Unity MCP all run natively on Windows.
 
 ### Native Windows Environment
-- **Workspace location:** Fast native NVMe path (e.g., `C:\dev\ffix`).
+- **Workspace location:** Fast native NVMe path (e.g., `C:\dev\tantalas`).
 - **Terminal:** Native **Windows Terminal (PowerShell 7)** running AI coding agents (`agy` CLI / IDE agent).
 - **Required local installs on the RTX 5090 workstation:**
   1. **Steam + Legal copy of *Final Fantasy IX*** (plus optional Moguri Mod install as high-res background input).

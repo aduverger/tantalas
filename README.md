@@ -1,6 +1,6 @@
-# Final Fantasy IX — 4K Remake Project
+# Tantalas — Final Fantasy IX 4K Remake Project
 
-A 100% AI-coded, clean-room **4K 2026 visual remake of *Final Fantasy IX*** combining a **headless original FFIX simulation backend** (100% faithful quests, event scripts, battles, and minigames) with a modern **Unity 6 HDRP** renderer and a hybrid **Next-Gen 2.5D++ + Fixed-Cam 3D Diorama** asset pipeline powered by an RTX 5090.
+**Tantalas** is a 100% AI-coded, clean-room **4K 2026 visual remake engine for *Final Fantasy IX*** combining a **headless original FFIX simulation backend** (100% faithful quests, event scripts, battles, and minigames) with a modern **Unity 6 HDRP** renderer and a hybrid **Next-Gen 2.5D++ + Fixed-Cam 3D Diorama** asset pipeline powered by an RTX 5090.
 
 > **Legal / Clean-Room Notice:** This repository contains **zero Square Enix copyrighted assets**. Running the game or asset pipeline requires a legally owned Steam copy of *Final Fantasy IX*.
 

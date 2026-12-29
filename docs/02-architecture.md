@@ -53,7 +53,7 @@ Because `ffix-core/` is pure `.NET 8` C# and `asset-pipeline/` emits standard op
 ## 3. Planned Repository Layout
 
 ```text
-ffix/
+tantalas/
 ├── docs/                        # Architecture, research, pipeline, AI workflow, roadmap
 ├── ffix-core/                   # Pure C# (.NET 8) headless FFIX simulation & file parsers
 │   ├── src/

@@ -1,4 +1,4 @@
-# Final Fantasy IX Remake — Vision & Goals
+# Tantalas — Vision & Goals
 
 ## 1. North Star
 
