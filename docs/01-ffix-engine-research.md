@@ -31,9 +31,9 @@ Rather than a unified modern 3D open-world engine, FFIX is **four specialized su
 - Battle logic (`btl_cmd.cs`, `btl_abil.cs`, ATB gauges, damage formulas, status effects, enemy AI scripts) is cleanly separable from 3D arena/model rendering.
 
 ### E. The 2016 PC/Steam Port (Square Enix / Silicon Studio)
-- Built on **Unity 5.3** (`FFIX_Data/Managed/Assembly-CSharp.dll`).
+- Built on **Unity 5.2.3p2** (`FFIX_Data/Managed/Assembly-CSharp.dll`).
 - Instead of rewriting the game as idiomatic Unity scenes, Silicon Studio ported the PS1 C subsystems directly into C# (`FF9StateSystem`, `EventEngine`, `EBin`, `FieldMap`, `btl_*`) while keeping the original PS1 data formats packed inside `StreamingAssets/` (`p0data*.bin`, `.unity3d` bundles).
-- **Why we cannot upgrade the Steam Unity 5.3 binary in-place:** Without Square Enix's original Unity source project, dropping the 2016 compiled bundles (`data.unity3d`, legacy NGUI, Unity 5.3 shaders, old Mono runtime) into Unity 6 breaks binary compatibility and Memoria's hooks completely. We must run extracted data + refactored simulation logic inside a **fresh Unity 6 project**.
+- **Why we cannot upgrade the Steam Unity 5.2 binary in-place:** Without Square Enix's original Unity source project, dropping the 2016 compiled bundles (`data.unity3d`, legacy NGUI, Unity 5.2 D3D9 `vs_2_0` shaders, old Mono runtime) into Unity 6 breaks binary compatibility and Memoria's hooks completely. We must run Steam FFIX + Memoria in a **separate headless `.NET 8` simulation process** driving a **fresh Unity 6 HDRP project**.
 
 ---
 
@@ -58,7 +58,7 @@ Rather than a unified modern 3D open-world engine, FFIX is **four specialized su
 | Repository / Project | Language | What It Provides | How We Use It |
 |---|---|---|---|
 | **[`Albeoris/Memoria`](https://github.com/Albeoris/Memoria)** | C# | Decompiled, heavily refactored open-source rewrite of Steam FFIX's `Assembly-CSharp.dll` (`EventEngine`, `EBin`, `FF9StateSystem`, `btl_*`, loose-file asset loading, 60+ fps hooks, mod support). | Primary reference & candidate source for our headless `.NET 8` C# simulation core (`ffix-core/`) and Steam data parsing. |
-| **[`bhuiyah/ff9-recomp-android`](https://github.com/bhuiyah/ff9-recomp-android)** *(FF9Recomp)* | C# (.NET 8) + Native | Runs Steam FFIX's `.NET` assemblies + Memoria natively on `.NET 8 Mono` **with Unity 5.3 completely stripped out**, driving a custom native renderer, SoLoud audio, and FFmpeg video. Zero copyrighted data shipped. | **Blueprint for decoupling `Memoria` from Unity 5.3** and loading Steam FFIX archives cleanly on modern `.NET`. |
+| **[`bhuiyah/ff9-recomp-android`](https://github.com/bhuiyah/ff9-recomp-android)** *(FF9Recomp)* | C# (.NET 8) + Native | Runs Steam FFIX's `.NET` assemblies + Memoria natively on `.NET 8 Mono` **with Unity 5.2 completely stripped out**, driving a custom native renderer, SoLoud audio, and FFmpeg video. Zero copyrighted data shipped. | **Blueprint for decoupling `Memoria` from Unity 5.2** and loading Steam FFIX archives cleanly on modern `.NET` *(GPL-3.0: architectural reference only, never copy code)*. |
 | **[`maurizi/ff9-decomp`](https://github.com/maurizi/ff9-decomp)** | C | 100% matching C decompilation of PS1 FFIX (all 3,828 game functions + 1,421 battle effects). Already powers native 3DS/DS ports. | Clean ground-truth reference for PS1 math, camera projection, and battle effects; viable alternative pure-C backend (via DLL/P/Invoke) if Unity-shimming `Memoria` hits friction. |
 | **[`Tirlititi/Hades-Workshop`](https://github.com/Tirlititi/Hades-Workshop)** | C++ | Definitive FFIX reverse-engineering editor for PS1 & PC (`p0data*.bin`). Decompiles/recompiles Event VM bytecode; parses walkmeshes, camera matrices, background layers, 3D models, animations, battle arenas, and text DBs. | Authoritative specification for binary file parsers in `asset-pipeline/` (walkmeshes, camera matrices, animations, text, archives). |
 | **`arcanis/trivia.ff9`** | C# / Tools | Unpacks `FF9.IMG`, parses `.ff9db`, converts `.ff9bs` battle scenes and models to OBJ/TGA. | Useful secondary reference for PS1/PC asset extraction formats. |

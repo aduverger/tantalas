@@ -5,7 +5,7 @@
 Even at 4K resolution, Moguri Mod feels like a 2000 game because:
 1. **Baked 2000 lighting ("Sticker on a Postcard"):** Flat RGB pixels with zero depth buffer, zero surface normals, and zero PBR roughness/metallic data. Characters float on top with blob shadows; lights and spells don't illuminate nearby walls or stairs.
 2. **Static flat presentation:** No real-time volumetric fog, god rays, animated water/fire/cloth, drifting particles, or subtle camera parallax.
-3. **Dated 3D models & shaders:** Low-poly PS1/2016 character meshes, flat Unity 5.3 shading, stiff 15/30fps animations, no cloth/hair physics or facial animation.
+3. **Dated 3D models & shaders:** Low-poly PS1/2016 character meshes, flat Unity 5.2 shading, stiff 15/30fps animations, no cloth/hair physics or facial animation.
 4. **PS1-era 3D Battle Arenas & World Map:** Low-poly geometry and 2000-era spell VFX.
 
 Our visual target is **2026 stylized fairytale realism** (aligned with *Final Fantasy IX: Memoria Project*): rich global illumination, warm atmospheric depth, tactile stylized PBR surfaces (cobblestones, brick, timber, stained glass, brass, fabric), crisp real-time character shadows, and expressive 4K characters.

@@ -36,5 +36,5 @@ Build a **4K, 2026-grade remake of *Final Fantasy IX*** whose graphical ambition
 ## 4. Explicit Non-Goals (For Now)
 
 - **Not** an action-RPG gameplay redesign (keep FFIX's faithful ATB/turn-based combat and original content).
-- **Not** an in-place binary mod of the legacy 2016 Unity 5.3 Steam executable (Unity 5.3 cannot reach 2026 HDRP/DXR visual fidelity).
+- **Not** an in-place binary mod of the legacy 2016 Unity 5.2 Steam executable (Unity 5.2 cannot reach 2026 HDRP/DXR visual fidelity).
 - **Not** a free-roaming 360° open-world reconstruction of all ~500 screens in v1 (FFIX's screens are non-Euclidean and scripts assume fixed camera framing; full 3D dioramas are scoped incrementally after the 2.5D++ pipeline works end-to-end).

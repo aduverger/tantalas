@@ -97,6 +97,6 @@ When `FieldBuilder` loads `FieldId`:
 
 This guarantees the entire 4-disc game stays playable at every stage of development while rooms are upgraded incrementally.
 
-### C. Backend Risk Mitigation (`Memoria` vs. `ff9-decomp`)
-- **Primary path:** Port/shim `Albeoris/Memoria` on `.NET 8` following `bhuiyah/ff9-recomp-android` (reusing Steam PC data, Moguri/Echo-S compatibility, and modern 60fps hooks).
-- **Fallback path:** If Unity 5.3 coupling inside `Memoria` proves messier than expected during Phase 1, compile `maurizi/ff9-decomp` (100% pure C) as a native Windows DLL (`ff9_decomp.dll`) and call it via C# P/Invoke from `FfixCore.Bridge`. Both implement the same `RenderSnapshot` contract.
+### C. Backend Decision (`ADR-001`)
+- **Chosen:** Out-of-process clean-room `.NET 8` headless host loading the user's Steam FFIX + `Albeoris/Memoria` DLLs and streaming semantic snapshots via local IPC (shared memory / named pipe) to Unity 6 HDRP. See [ADR-001: Backend Choice](adr-001-backend-choice.md) and [Binary Formats & Projection Spec](06-binary-formats-spec.md).
+- **Rejected:** `maurizi/ff9-decomp` (unlicensed C source, pervasive 32-bit pointer walls across 407 files, PS1 ISO-only data) — retained strictly as a read-only math/behavior oracle.

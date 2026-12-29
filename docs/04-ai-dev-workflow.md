@@ -59,7 +59,7 @@ Match the model to the task rather than using one model blindly:
 
 | Task Type | Recommended Models | Why |
 |---|---|---|
-| **Hard Architecture, Engine Bridge & Complex Shaders** | **Gemini Carbon** or **Claude Opus** *(or Antigravity **Orchestrator** with Carbon/Opus planning + **Helium** executing)* | Best at long-horizon systems design, decoupling `Memoria` from Unity 5.3, PS1→Unity projection math, and custom HDRP depth/relighting shaders. |
+| **Hard Architecture, Engine Bridge & Complex Shaders** | **Gemini Carbon** or **Claude Opus** *(or Antigravity **Orchestrator** with Carbon/Opus planning + **Helium** executing)* | Best at long-horizon systems design, decoupling `Memoria` from Unity 5.2, PS1→Unity projection math, and custom HDRP depth/relighting shaders. |
 | **Daily Engineering & Pipelines** | **Gemini Neon** | Strong coding depth with faster iteration and better quota efficiency for extractors, importers, UI, tests, and iterative features. |
 | **Long Autonomous CLI/Visual QA Loops** | **Astra 6.3** *(or Carbon/Neon/Opus with screenshot capture)* | Strong multimodal visual inspection and persistent autonomous build-test-fix loops. *(Note: video-generation ability ≠ writing HLSL shaders; visual verification loops are what make graphics coding accurate.)* |
 | **Semantic Scene Manifests (`scene_manifest.json`)** | **Cloud Multimodal LLM** (Gemini Neon/Carbon, Opus, Astra) | Strong visual understanding of medieval fairytale art to place lights, fog, and animated FX accurately. |

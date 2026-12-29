@@ -14,7 +14,7 @@ Everything we can build and verify *before* switching to the Windows RTX 5090 ma
 2. **Deep Code Study of Open-Source References**
    - Clone (into a gitignored `references/` folder) and analyze:
      - `Albeoris/Memoria` (exact `EventEngine`, `EBin`, `FF9StateSystem`, `FieldMap`, `btl_*` boundaries)
-     - `bhuiyah/ff9-recomp-android` (exact Unity 5.3 shim surface & `.NET 8` hosting strategy)
+     - `bhuiyah/ff9-recomp-android` (exact Unity 5.2 shim surface & `.NET 8` hosting strategy)
      - `Tirlititi/Hades-Workshop` (exact binary layouts for `p0data*.bin`, walkmeshes, camera matrices, and `.eb` scripts)
      - `maurizi/ff9-decomp` (fallback C library feasibility & exact PS1 projection math)
    - Write an architectural ADR (`docs/adr-001-backend-choice.md`) confirming `Memoria/.NET 8` vs. `ff9-decomp/C` with exact file/interface mappings.
